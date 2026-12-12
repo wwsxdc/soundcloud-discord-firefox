@@ -1,0 +1,9 @@
+windows/native-host.json
+windows/launch-host.bat
+windows/app-id.txt
+node_modules/
+.env
+.env.*
+*.log
+*.zip
+*.xpi
