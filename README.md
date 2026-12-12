@@ -82,3 +82,7 @@ node --test tests/extension.test.cjs tests/host.test.cjs
 ```
 
 Tests simulate Firefox and Discord. The tests alone open a temporary local loopback peer; the installed helper uses Windows named pipes. See [DEVELOPMENT.md](DEVELOPMENT.md) for packaging and manual checks.
+
+## License
+
+[MIT](LICENSE) © 2026 wwsxdc.

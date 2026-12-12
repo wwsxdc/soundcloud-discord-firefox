@@ -24,7 +24,7 @@ The optional packaging step creates a new dist folder.
     node --test tests/extension.test.cjs tests/host.test.cjs
     python package.py
 
-The AMO archive has manifest.json at its root. Only submit that archive
+The AMO archive has manifest.json and LICENSE at its root. Both archives include the MIT notice. Only submit that archive
 in the add-on package field. Nothing under windows/ or tests/ belongs in
 the AMO package. The helper archive includes the shared validator at the
 relative path expected by windows/host.cjs. Keep it with the Windows files.

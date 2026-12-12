@@ -15,7 +15,7 @@ DOCS = ("HELPER-EN.txt", "HELPER-RU.txt")
 
 
 def build(tag, mapping):
-    out = BASE / "dist" / f"Now-Playing-{tag}-{VERSION}.zip"
+    out = BASE / "dist" / f"Now-Playing-{tag}-{VERSION}-MIT.zip"
     out.parent.mkdir(exist_ok=True)
     with ZipFile(out, "x", ZIP_STORED) as archive:
         for name, rel in mapping.items():
@@ -35,8 +35,11 @@ def build(tag, mapping):
 
 
 if __name__ == "__main__":
-    build("AMO", {name: "extension/" + name for name in BROWSER})
+    browser = {name: "extension/" + name for name in BROWSER}
+    browser["LICENSE"] = "LICENSE"
+    build("AMO", browser)
     host = {name: name for name in HELPER}
     host.update({name: "docs/" + name for name in DOCS})
+    host["LICENSE"] = "LICENSE"
     build("Windows-Helper", {"Now-Playing-Windows/" + name: rel
                              for name, rel in host.items()})
