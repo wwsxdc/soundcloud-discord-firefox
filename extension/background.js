@@ -69,7 +69,8 @@ async function receive(s, message) {
         if (session === s && s.host === host) stop("host");
       });
     }
-    s.host.postMessage({title, artist});
+    const artwork = publicArtwork(message?.artwork);
+    s.host.postMessage({title, artist, ...(artwork ? {artwork} : {})});
     if (!s.published) display("discord");
     s.published = true;
   } catch { stop("host"); }

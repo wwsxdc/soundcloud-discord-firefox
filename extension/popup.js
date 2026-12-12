@@ -1,33 +1,38 @@
 "use strict";
+
+const label = key => browser.i18n.getMessage(key);
+document.documentElement.lang = label("locale");
+document.title = label("addonName");
+for (const el of document.querySelectorAll("[data-message]")) {
+  el.textContent = label(el.dataset.message);
+}
 const statusLine = document.querySelector("#status");
 const toggle = document.querySelector("#toggle");
-const states = {
-  off: "Показ выключен. Включить для этой вкладки?",
-  connecting: "Проверяю плеер SoundCloud…",
-  wait: "Показ включён. Жду воспроизведения доступного трека со звуком.",
-  on: "Discord принял статус. Кто его увидит, зависит от настроек активности.",
-  discord: "Жду подтверждения от Discord. Проверьте, что приложение Discord запущено и вы вошли в аккаунт.",
-  rejected: "Discord отклонил статус. Проверьте Application ID и настройки активности.",
-  host: "Нет связи с локальным помощником. Проверьте его установку и включите показ снова.",
-  reload: "Нет связи с плеером. Обновите вкладку SoundCloud и включите показ снова."
-};
+let serial = 0;
+let mutating = false;
 
-let busy = false;
 async function update(command = "status") {
-  if (busy) return;
-  busy = true;
+  // A background status poll must never swallow the user's Stop click.
+  if (mutating) return;
+  const current = ++serial;
+  if (command !== "status") {
+    mutating = true;
+    toggle.disabled = true;
+  }
   try {
     const {status, sharing, available} = await browser.runtime.sendMessage(command);
-    statusLine.textContent = !sharing && !available
-      ? "Откройте soundcloud.com в обычной вкладке и разрешите расширению доступ к сайту."
-      : states[status];
+    if (current !== serial) return;
+    statusLine.textContent = label(!sharing && !available ? "unavailable" : status);
     toggle.dataset.sharing = String(sharing);
     toggle.disabled = !sharing && !available;
-    toggle.textContent = sharing ? "Остановить показ" : "Показывать в Discord";
+    toggle.textContent = label(sharing ? "stop" : "start");
   } catch {
-    statusLine.textContent = "Не удалось связаться с расширением. Откройте его снова.";
+    if (current !== serial) return;
+    statusLine.textContent = label("unreachable");
     toggle.disabled = true;
-  } finally { busy = false; }
+  } finally {
+    if (current === serial) mutating = false;
+  }
 }
 
 toggle.addEventListener("click", () => update(toggle.dataset.sharing === "true" ? "stop" : "start"));

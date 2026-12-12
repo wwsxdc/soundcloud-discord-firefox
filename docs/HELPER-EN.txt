@@ -1,0 +1,89 @@
+Now Playing for SoundCloud & Discord | Windows helper 1.1.1
+===========================================================
+
+Unofficial. Not affiliated with SoundCloud, Discord or Mozilla.
+
+The Firefox add-on cannot reach the Discord desktop app by itself. This
+helper archive supplies the local Windows helper only. Keep the entire folder
+together, including extension\artwork.js, a shared URL filter required by
+windows\host.cjs. It is not a second Firefox add-on.
+
+Requirements
+------------
+• Firefox for Windows 142 or newer and the matching Firefox add-on.
+• Discord for Windows, open and signed in. Discord in a browser is not enough.
+• A supported Node.js LTS release from https://nodejs.org/en/download
+  with node.exe available on PATH. The standard installation path works.
+  No npm dependencies, local web server or background service are needed.
+• The public Application ID of your own Discord app.
+
+If the 1.1.0 helper already works, it is compatible. Do not register another
+copy. Remove any temporary development add-on from Firefox before installing
+the signed add-on with the same ID.
+
+Setup
+-----
+1. Visit https://discord.com/developers/applications. Choose your own
+   application or create one. Its name can appear on your profile.
+   Under General Information, copy the numeric Application ID only.
+   Do not use a client secret, bot token, password, Public Key or user ID.
+   You do not need a bot or a server invitation.
+2. Extract this ZIP to a permanent folder only you can edit. Open PowerShell
+   in the folder containing this file. Administrator rights are not needed.
+   Review the scripts before running them. Run:
+
+       node --version
+       .\windows\register.ps1 -ApplicationId 'YOUR_APPLICATION_ID'
+
+   Replace YOUR_APPLICATION_ID with the digits from step 1. If your system
+   blocks scripts, do not disable its protections. Consult your administrator.
+   The launcher requires node.exe in an ASCII path without %, ! or double quotes.
+3. Load the matching add-on in Firefox (see the repository README). Allow access only to
+   soundcloud.com. Open or reload https://soundcloud.com/ in a regular
+   tab and play a public track with sound. Open the add-on and click
+   "Share on Discord". ON means the desktop client acknowledged the update.
+   Visibility to others depends on Discord's Activity Privacy settings.
+4. Pause playback to clear the current activity. Resume to share again.
+   Click "Stop sharing", reload or close that tab to end the session.
+   An interruption in updates triggers a clear after about 14 seconds.
+   Discord may take longer to refresh an already displayed status.
+
+Data and control
+----------------
+Sharing starts off. While enabled it follows successive tracks in one tab.
+Firefox sends the title, artist and, when available, a bare public artwork
+URL on i1.sndcdn.com to this helper. It relays that information to Discord
+using a local Windows named pipe for Rich Presence. Pause or stop sends a
+clear signal. The helper also uses your public Application ID and its process
+ID to communicate with Discord. Only connection status returns to Firefox.
+The track page URL, audio, cookies, passwords and browsing history are not
+sent. Matching private markers and secret links are skipped, but private
+tracks cannot always be recognized. Stop sharing before listening privately.
+The helper stores no listening history and sends no developer telemetry.
+Discord controls its own handling of activity: https://discord.com/privacy
+
+Registration, removal and troubleshooting
+-----------------------------------------
+Registration writes these local files under windows: app-id.txt,
+launch-host.bat, native-host.json. It sets the default registry value at
+HKCU\Software\Mozilla\NativeMessagingHosts\local.soundcloud_discord
+to the manifest path. Only the matching add-on ID is allowed:
+soundcloud-discord@local.invalid. Do not move the registered folder.
+
+If the helper is unavailable, check Node.js and the registration path.
+For a different Application ID, stop sharing and repeat step 2 in the same
+folder. If a track lacks acceptable art, text-only status is expected.
+
+To remove: stop sharing, remove the add-on from Firefox and run in this folder:
+
+    .\windows\unregister.ps1
+
+This removes this registration and its three generated files. You can then
+remove the folder. It does not delete the application on Discord.
+
+Optional local test
+-------------------
+    node --test .\tests\host.test.cjs
+
+The tests use a short-lived simulated peer on 127.0.0.1. They need no account
+and do not send a real activity. The running helper does not open a TCP port.

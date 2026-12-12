@@ -1,0 +1,62 @@
+{
+  "addonName": {
+    "message": "Now Playing for SoundCloud & Discord"
+  },
+  "addonDescription": {
+    "message": "Share SoundCloud tracks on Discord, one tab at a time. Requires a separate Windows helper and the Discord desktop app."
+  },
+  "locale": {
+    "message": "en"
+  },
+  "heading": {
+    "message": "SoundCloud → Discord"
+  },
+  "loading": {
+    "message": "Checking this tab…"
+  },
+  "start": {
+    "message": "Share on Discord"
+  },
+  "stop": {
+    "message": "Stop sharing"
+  },
+  "privacy": {
+    "message": "While sharing, the local Windows helper sends Discord each track’s title, artist and the public cover image URL when available. Discord activity settings control who can see it."
+  },
+  "privateWarning": {
+    "message": "Stop before playing private tracks. Some private tracks have no detectable marker. Reloading this tab also stops sharing."
+  },
+  "needsHelper": {
+    "message": "Unofficial. Requires the Windows helper, Node.js and Discord desktop. Setup instructions are in the add-on listing."
+  },
+  "unavailable": {
+    "message": "Open soundcloud.com in a regular tab and allow this extension to access that site."
+  },
+  "unreachable": {
+    "message": "Cannot reach the extension. Reopen this panel."
+  },
+  "off": {
+    "message": "Sharing is off. Start sharing from this tab?"
+  },
+  "connecting": {
+    "message": "Checking the SoundCloud player…"
+  },
+  "wait": {
+    "message": "Sharing is enabled. Waiting for an eligible track playing with sound."
+  },
+  "on": {
+    "message": "Discord accepted the activity. Pausing playback clears it."
+  },
+  "discord": {
+    "message": "Waiting for Discord. Check that the desktop app is running and you’re signed in."
+  },
+  "rejected": {
+    "message": "Discord rejected the activity. Check your Application ID and activity settings."
+  },
+  "host": {
+    "message": "Windows helper unavailable. Review the setup instructions in the listing, then start sharing again."
+  },
+  "reload": {
+    "message": "Player unavailable. Reload the SoundCloud tab and start sharing again."
+  }
+}

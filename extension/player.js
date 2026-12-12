@@ -4,10 +4,33 @@
   if (window !== window.top || location.origin !== "https://soundcloud.com" ||
       browser.extension.inIncognitoContext) return;
 
-  // Reject known secret links, including encoded playlist parameters. URLs never leave the tab.
+  // Reject known secret links, including encoded playlist parameters. Track URLs never leave the tab.
   function secret(url) {
     const raw = decodeURIComponent(url);
     return /(?:\/s-[\w-]+(?:[/?&#]|$)|secret[_-]?token\s*=)/i.test(raw);
+  }
+
+  // A missing image or inaccessible media-session artwork must not break text-only status.
+  function coverFor(link, media, title, artist) {
+    try {
+      const badge = link.closest(".playbackSoundBadge");
+      for (const selector of ["img", ".image__full", ".sc-artwork"]) {
+        const image = badge?.querySelector(".playbackSoundBadge__avatar " + selector);
+        if (!image) continue;
+        const inlineUrl = image.style?.backgroundImage?.match(/^url\(["']?(https:\/\/[^"'()]+)["']?\)$/)?.[1];
+        const src = publicArtwork(image.currentSrc) || publicArtwork(image.src) || publicArtwork(inlineUrl);
+        if (src) return src;
+      }
+      // Never use a previous track's media session image after a skip.
+      const norm = s => typeof s === "string" ? s.trim().replace(/\s+/g," ").toLowerCase() : "";
+      if (norm(media?.title) === norm(title) && norm(media?.artist) === norm(artist)) {
+        for (const candidate of (media?.artwork || []).slice(0,12)) {
+          const src = publicArtwork(candidate?.src);
+          if (src) return src;
+        }
+      }
+    } catch { /* Optional metadata can be unavailable. */ }
+    return "";
   }
 
   function nowPlaying() {
@@ -24,7 +47,9 @@
       || link.getAttribute("title")?.trim() || media?.title?.trim();
     const artist = document.querySelector(".playbackSoundBadge__lightLink, .playbackSoundBadge__titleContextContainer > a")
       ?.textContent?.trim() || media?.artist?.trim();
-    return title && artist ? {title, artist} : null;
+    if (!title || !artist) return null;
+    const artwork = coverFor(link, media, title, artist);
+    return {title, artist, ...(artwork ? {artwork} : {})};
   }
 
   browser.runtime.onConnect.addListener(port => {

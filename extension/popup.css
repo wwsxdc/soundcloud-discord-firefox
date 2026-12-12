@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 body {
-  color-scheme: light dark; margin: 0; width: 332px;
+  color-scheme: light dark; margin: 0; width: 350px;
   color: light-dark(#19202c, #fafafa); background: light-dark(#fff, #1d2027);
   font: 14px/1.45 system-ui, sans-serif;
 }
@@ -10,11 +10,11 @@ header {
 }
 main { padding: 0 18px 18px; }
 p { margin: 14px 0; }
-.note { margin: 12px 0 0; font-size: 12px; color: light-dark(#505a6c, #bbc4d2); }
+.note { margin: 12px 0 0; font-size: 13px; color: light-dark(#505a6c, #bbc4d2); }
 button {
   background: #4a43c8; border: 0; border-radius: 9px;
   color: white; font: inherit; font-weight: 600; width: 100%; padding: 11px;
-  cursor: pointer;
+  cursor: pointer; margin-top: 16px;
 }
 button[data-sharing="true"] { background: #994026; }
 button:enabled:hover { filter: brightness(1.13); }

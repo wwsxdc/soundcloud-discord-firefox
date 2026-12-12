@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>SoundCloud → Discord</title>
+  <title>Now Playing</title>
   <link rel="stylesheet" href="popup.css">
   <script defer src="popup.js"></script>
 </head>
 <body>
-  <header><img src="wave.svg" width="32" height="32" alt=""> SoundCloud → Discord</header>
+  <header><img src="wave.svg" width="32" height="32" alt=""><span data-message="heading"></span></header>
   <main>
-    <p id="status" role="status">Проверяю вкладку…</p>
-    <button id="toggle" type="button" disabled>Показывать в Discord</button>
-    <p class="note">Через локальный помощник в Discord уйдут только трек и исполнитель. Кто их увидит, зависит от настроек Discord. На паузе статус исчезает.</p>
-    <p class="note">Не включайте для личных треков: не все они помечены как приватные. После перезагрузки вкладки включите показ заново.</p>
+    <p id="status" role="status" data-message="loading"></p>
+    <p id="privacy" class="note" data-message="privacy"></p>
+    <p id="private-warning" class="note" data-message="privateWarning"></p>
+    <button id="toggle" type="button" aria-describedby="privacy private-warning" data-message="start" disabled></button>
+    <p class="note" data-message="needsHelper"></p>
   </main>
 </body>
 </html>

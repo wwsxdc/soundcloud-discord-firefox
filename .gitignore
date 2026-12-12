@@ -7,3 +7,5 @@ node_modules/
 *.log
 *.zip
 *.xpi
+dist/
+__pycache__/

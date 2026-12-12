@@ -3,6 +3,7 @@ const net = require('node:net');
 const {randomUUID} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
+const {publicArtwork} = require('../extension/artwork.js');
 const frame = (header, obj) => {
   const b = Buffer.from(JSON.stringify(obj));
   const h = Buffer.alloc(header === undefined ? 4 : 8);
@@ -35,14 +36,16 @@ const clean = value => {
 const activity = v => {
   const details = clean(v?.title);
   const state = clean(v?.artist);
-  return details && state && v.clear !== true ? {type:2, details, state, instance:false} : null;
+  const artwork = publicArtwork(v?.artwork);
+  return details && state && v.clear !== true ? {type:2, details, state, instance:false,
+    ...(artwork ? {assets:{large_image:artwork}} : {})} : null;
 };
 
 // The extension receives only a short connection status. Never return or log Discord account data.
 function run(id, input=process.stdin, socketAt=i=>'\\\\?\\pipe\\discord-ipc-'+i,
              notify=()=>{}, ttl=14000) {
   let sock, ready=false, sent, desired=null, validUntil=0, attempt=0, stopping=false;
-  let pendingNonce, status;
+  let pendingNonce, status, withoutArtwork;
   const report = next => {
     if (status !== next && desired && !stopping) {
       status = next;
@@ -50,11 +53,14 @@ function run(id, input=process.stdin, socketAt=i=>'\\\\?\\pipe\\discord-ipc-'+i,
     }
   };
   const sync = () => {
-    const key=JSON.stringify(desired);
+    const fullKey=JSON.stringify(desired);
+    const outgoing=desired?.assets && withoutArtwork===fullKey
+      ? Object.fromEntries(Object.entries(desired).filter(([field])=>field!=='assets')) : desired;
+    const key=JSON.stringify(outgoing);
     if (!ready || sent===key || !sock?.writable) return;
     sent=key;
     pendingNonce=randomUUID();
-    sock.write(frame(1,{cmd:'SET_ACTIVITY',args:{pid:process.pid,activity:desired},nonce:pendingNonce}));
+    sock.write(frame(1,{cmd:'SET_ACTIVITY',args:{pid:process.pid,activity:outgoing},nonce:pendingNonce}));
   };
   const connect = () => {
     if (stopping || sock || !desired) return;
@@ -75,6 +81,9 @@ function run(id, input=process.stdin, socketAt=i=>'\\\\?\\pipe\\discord-ipc-'+i,
       if (code!==1) return;
       if (m?.evt==='READY') { ready=true; s.setTimeout(0); sync(); }
       if (m?.cmd==='SET_ACTIVITY' && pendingNonce && m.nonce===pendingNonce) {
+        if (m.evt==='ERROR' && desired?.assets && withoutArtwork!==JSON.stringify(desired)) {
+          withoutArtwork=JSON.stringify(desired); sync(); return;
+        }
         report(m.evt==='ERROR' ? 'rejected' : 'on');
       }
     },()=>s.destroy());
@@ -93,7 +102,7 @@ function run(id, input=process.stdin, socketAt=i=>'\\\\?\\pipe\\discord-ipc-'+i,
     if (stopping) return;
     const next=activity(msg);
     if (JSON.stringify(desired)!==JSON.stringify(next)) {
-      desired=next;
+      desired=next; withoutArtwork=undefined;
       if (!next) status=undefined;
       else report('discord');
     }

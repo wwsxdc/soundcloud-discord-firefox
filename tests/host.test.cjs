@@ -66,3 +66,27 @@ test('mock Discord confirms updates; identical heartbeats are deduplicated and s
     assert.equal(updates[1],null);
   } finally {input.end()}
 });
+
+test('Discord image rejection retries as a text-only activity',{timeout:3000}, async()=>{
+  const input=new PassThrough(), updates=[], statuses=[];
+  const image='https://i1.sndcdn.com/artworks-Abc123-t500x500.jpg';
+  assert.equal(activity({title:'Song',artist:'Artist',artwork:image+'?x=1'}).assets,undefined);
+  const server=net.createServer(s=>decode(s,true,8192,(op,m)=>{
+    if(op===0) s.write(frame(1,{evt:'READY'}));
+    if(op===1 && m.args.activity){
+      updates.push(m.args.activity);
+      s.write(frame(1,{cmd:'SET_ACTIVITY',nonce:m.nonce,evt:m.args.activity.assets?'ERROR':null}));
+    }
+  },()=>s.destroy()));
+  server.listen(0,'127.0.0.1'); await once(server,'listening');
+  try {
+    await new Promise(resolve=>{
+      run('123456789012345678',input,()=>({host:'127.0.0.1',port:server.address().port}),
+        m=>{statuses.push(m.status);if (m.status==='on') resolve();});
+      input.write(frame(undefined,{title:'Song',artist:'Artist',artwork:image}));
+    });
+    assert.equal(updates[0].assets.large_image,image);
+    assert.equal(updates[1].assets,undefined);
+    assert.deepEqual(statuses,['discord','on']);
+  } finally { input.end();server.close(); }
+});
